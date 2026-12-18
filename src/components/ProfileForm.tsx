@@ -1,3 +1,4 @@
+import { tr, useUiLanguage, localizeError } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { tauriApi } from '../api/tauri';
 import type { BrowserProfile, BrowserSource, ProxyPreset } from '../types/profile';
@@ -25,7 +26,7 @@ const TIMEZONES: { value: string; label: string }[] = [
 ];
 
 // Generate locale list from ISO-639-1 + common country codes
-const getAllLocales = (): { code: string; name: string }[] => {
+const getAllLocales = (uiLanguage: string): { code: string; name: string }[] => {
   // Common country codes for locale variants
   const countryMap: Record<string, string[]> = {
     'en': ['US', 'GB', 'AU', 'CA', 'NZ', 'IE', 'ZA'],
@@ -40,7 +41,7 @@ const getAllLocales = (): { code: string; name: string }[] => {
   // Try to use Intl.DisplayNames for localized names
   let displayNames: Intl.DisplayNames | null = null;
   try {
-    displayNames = new Intl.DisplayNames(['en'], { type: 'language' });
+    displayNames = new Intl.DisplayNames([uiLanguage], { type: 'language' });
   } catch {
     // Not supported, will use ISO6391 names
   }
@@ -79,7 +80,6 @@ const getAllLocales = (): { code: string; name: string }[] => {
   return locales;
 };
 
-const LANGUAGES = getAllLocales();
 
 interface ProfileFormProps {
   profile?: BrowserProfile;
@@ -92,6 +92,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
   onSave,
   onCancel,
 }) => {
+  const uiLanguage = useUiLanguage();
+  const LANGUAGES = getAllLocales(uiLanguage);
   const [formData, setFormData] = useState<BrowserProfile>({
     id: '',
     name: '',
@@ -209,8 +211,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
     <div className="modal-overlay">
       <div className="modal-content modal-with-footer profile-form-wide">
         <div className="modal-header">
-          <h2>{profile ? 'Edit Profile' : 'Add Profile'}</h2>
-          {error && <div className="error-message">{error}</div>}
+          <h2>{profile ? tr("Edit Profile") : tr("Add Profile")}</h2>
+          {error && <div className="error-message">{localizeError(error)}</div>}
         </div>
 
         <div className="modal-body">
@@ -219,7 +221,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               {/* Left Column - Basic Info */}
               <div className="profile-form-column">
                 <div className="form-group">
-                  <label htmlFor="name">Name *</label>
+                  <label htmlFor="name">{tr("Name *")}</label>
                   <input
                     type="text"
                     id="name"
@@ -227,12 +229,12 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    placeholder="Profile 10000"
+                    placeholder={tr("Profile 10000")}
                   />
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="user_data_dir">User Data Directory *</label>
+                  <label htmlFor="user_data_dir">{tr("User Data Directory *")}</label>
                   <input
                     type="text"
                     id="user_data_dir"
@@ -245,20 +247,20 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="tags">Tags (comma or space separated)</label>
+                  <label htmlFor="tags">{tr("Tags (comma or space separated)")}</label>
                   <input
                     type="text"
                     id="tags"
                     value={tagsText}
                     onChange={(e) => setTagsText(e.target.value)}
-                    placeholder="work, us-proxy, testing"
+                    placeholder={tr("work, us-proxy, testing")}
                   />
                 </div>
 
                 <div className="form-row">
                   <div className="form-group">
                     <label htmlFor="lang">
-                      Language{isFingerprintChromium ? ' (--lang)' : ''}
+                      {tr("Language")}{isFingerprintChromium ? ' (--lang)' : ''}
                     </label>
                     {isFingerprintChromium ? (
                       <select
@@ -298,7 +300,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="color">Color</label>
+                    <label htmlFor="color">{tr("Color")}</label>
                     <input
                       type="color"
                       id="color"
@@ -312,7 +314,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 {isFingerprintChromium && (
                   <div className="form-row">
                     <div className="form-group">
-                      <label htmlFor="fingerprint">Fingerprint (--fingerprint)</label>
+                      <label htmlFor="fingerprint">{tr("Fingerprint (--fingerprint)")}</label>
                       <input
                         type="text"
                         id="fingerprint"
@@ -324,11 +326,11 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                             fingerprint: e.target.value.trim() || undefined,
                           }))
                         }
-                        placeholder="e.g. 1000 (32-bit integer seed)"
+                        placeholder={tr("e.g. 1000 (32-bit integer seed)")}
                       />
                     </div>
                     <div className="form-group">
-                      <label htmlFor="timezone">Timezone (--timezone)</label>
+                      <label htmlFor="timezone">{tr("Timezone (--timezone)")}</label>
                       <select
                         id="timezone"
                         name="timezone"
@@ -342,7 +344,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                       >
                         {TIMEZONES.map((tz) => (
                           <option key={tz.value || 'default'} value={tz.value}>
-                            {tz.label}
+                            {tr(tz.label)}
                           </option>
                         ))}
                       </select>
@@ -351,7 +353,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 )}
 
                 <div className="form-group">
-                  <label htmlFor="proxy_server">Proxy Server</label>
+                  <label htmlFor="proxy_server">{tr("Proxy Server")}</label>
                   {proxyPresets.length > 0 && (
                     <select
                       className="proxy-preset-select"
@@ -362,7 +364,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                         }
                       }}
                     >
-                      <option value="">— Select preset —</option>
+                      <option value="">{tr("— Select preset —")}</option>
                       {proxyPresets.map((p) => (
                         <option key={p.id} value={p.url}>{p.name} ({p.url})</option>
                       ))}
@@ -382,20 +384,20 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
               {/* Right Column - Notes & Args */}
               <div className="profile-form-column">
                 <div className="form-group">
-                  <label htmlFor="description">Description / Notes</label>
+                  <label htmlFor="description">{tr("Description / Notes")}</label>
                   <textarea
                     id="description"
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
-                    placeholder="Store JSON configs, account info, notes..."
+                    placeholder={tr("Store JSON configs, account info, notes...")}
                     rows={10}
                     className="description-textarea"
                   />
                 </div>
 
                 <div className="form-group">
-                  <label>Launch Arguments Presets</label>
+                  <label>{tr("Launch Arguments Presets")}</label>
                   <LaunchArgsSelector
                     selectedArgs={getPresetArgs()}
                     onArgsChange={handlePresetArgsChange}
@@ -403,7 +405,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
                 </div>
 
                 <div className="form-group">
-                  <label htmlFor="custom_args">Custom Arguments (one per line)</label>
+                  <label htmlFor="custom_args">{tr("Custom Arguments (one per line)")}</label>
                   <textarea
                     id="custom_args"
                     value={customArgsText}
@@ -420,7 +422,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
 
         <div className="modal-footer">
           <button type="button" className="btn btn-secondary" onClick={onCancel}>
-            Cancel
+            {tr("Cancel")}
           </button>
           <button
             type="submit"
@@ -428,7 +430,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({
             className="btn btn-primary"
             disabled={loading}
           >
-            {loading ? 'Saving...' : 'Save'}
+            {loading ? tr("Saving...") : tr("Save")}
           </button>
         </div>
       </div>

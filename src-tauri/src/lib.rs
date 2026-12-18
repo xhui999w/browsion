@@ -135,6 +135,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            tray::set_ui_language,
             commands::get_profiles,
             commands::get_chrome_path,
             commands::launch_profile,

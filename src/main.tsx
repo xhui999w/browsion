@@ -1,3 +1,4 @@
+import { localizeError, tr } from './i18n';
 import { StrictMode, Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
@@ -15,11 +16,11 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     if (this.state.error) {
       return (
         <div style={{ padding: 32, fontFamily: 'monospace' }}>
-          <h2>Something went wrong</h2>
+          <h2>{tr("Something went wrong")}</h2>
           <pre style={{ color: 'red', whiteSpace: 'pre-wrap' }}>
-            {this.state.error.message}
+            {localizeError(this.state.error.message)}
           </pre>
-          <button onClick={() => this.setState({ error: null })}>Try again</button>
+          <button onClick={() => this.setState({ error: null })}>{tr("Try again")}</button>
         </div>
       );
     }

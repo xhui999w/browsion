@@ -1,3 +1,4 @@
+import { tr, useUiLanguage } from '../i18n';
 import React from 'react';
 import type { BrowserProfile } from '../types/profile';
 import { areProfilesEqual } from '../utils';
@@ -15,6 +16,7 @@ interface ProfileItemProps {
 }
 
 export const ProfileItem = React.memo<ProfileItemProps>(({ profile, isRunning, isLaunching = false, onLaunch, onActivate, onKill, onEdit, onClone, onDelete }) => {
+  useUiLanguage();
   const directoryName = profile.user_data_dir.split(/[/\\]/).filter(Boolean).pop() ?? profile.user_data_dir;
   const visibleTags = profile.tags?.slice(0, 4) ?? [];
 
@@ -33,21 +35,21 @@ export const ProfileItem = React.memo<ProfileItemProps>(({ profile, isRunning, i
             </div>
             <div className="profile-status">
               <span className={`status-indicator ${isRunning ? 'running' : 'stopped'}`}>
-                {isRunning ? '● Running' : '○ Stopped'}
+                {isRunning ? tr("● Running") : tr("○ Stopped")}
               </span>
             </div>
           </div>
 
           <div className="profile-details">
-            <span className="detail">Lang: {profile.lang}</span>
+            <span className="detail">{tr("Lang:")} {profile.lang}</span>
             {profile.timezone && (
-              <span className="detail">TZ: {profile.timezone}</span>
+              <span className="detail">{tr("TZ:")} {profile.timezone}</span>
             )}
             <span
               className="detail detail-muted"
               title={profile.user_data_dir}
             >
-              Dir: …/{directoryName}
+              {tr("Dir:")} …/{directoryName}
             </span>
           </div>
 
@@ -68,7 +70,7 @@ export const ProfileItem = React.memo<ProfileItemProps>(({ profile, isRunning, i
 
               {profile.proxy_server && (
                 <div className="profile-proxy" title={profile.proxy_server}>
-                  Proxy: {profile.proxy_server}
+                  {tr("Proxy:")} {profile.proxy_server}
                 </div>
               )}
             </div>
@@ -83,30 +85,30 @@ export const ProfileItem = React.memo<ProfileItemProps>(({ profile, isRunning, i
             onClick={() => onLaunch(profile.id)}
             disabled={isLaunching}
           >
-            {isLaunching ? 'Launching…' : 'Launch'}
+            {isLaunching ? tr("Launching…") : tr("Launch")}
           </button>
         ) : (
           <>
             <button className="btn btn-success btn-sm profile-action-btn profile-action-primary" onClick={() => onActivate(profile.id)}>
-              Activate
+              {tr("Activate")}
             </button>
             <button className="btn btn-danger btn-sm profile-action-btn" onClick={() => onKill(profile.id)}>
-              Kill
+              {tr("Kill")}
             </button>
           </>
         )}
         <button className="btn btn-secondary btn-sm profile-action-btn" onClick={() => onEdit(profile)}>
-          Edit
+          {tr("Edit")}
         </button>
         <button className="btn btn-info btn-sm profile-action-btn" onClick={() => onClone(profile)}>
-          Clone
+          {tr("Clone")}
         </button>
         <button
           className="btn btn-danger-outline btn-sm profile-action-btn"
           onClick={() => onDelete(profile.id)}
           disabled={isRunning}
         >
-          Delete
+          {tr("Delete")}
         </button>
       </div>
     </div>

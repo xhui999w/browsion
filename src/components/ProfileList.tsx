@@ -1,3 +1,4 @@
+import { tr, useUiLanguage, localizeError } from '../i18n';
 import React, { useDeferredValue, useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { ProfileItem } from './ProfileItem';
@@ -21,6 +22,7 @@ const PROFILE_CARD_HEIGHT = 190;
 const PROFILE_OVERSCAN_ROWS = 2;
 
 export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfile, onCloneProfile, refreshTrigger }) => {
+  useUiLanguage();
   const [profiles, setProfiles] = useState<BrowserProfile[]>([]);
   const [runningStatus, setRunningStatus] = useState<RunningStatus>({});
   const [loading, setLoading] = useState(true);
@@ -127,9 +129,9 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
       setRunningStatus((prev) =>
         areRunningStatusesEqual(prev, status) ? prev : status
       );
-      showToast('Browser launched', 'success');
+      showToast(tr("Browser launched"), 'success');
     } catch (err) {
-      showToast(`Failed to launch: ${err}`, 'error');
+      showToast(tr("Failed to launch: {error}", { error: localizeError(String(err)) }), 'error');
     } finally {
       setLaunchingId(null);
     }
@@ -139,14 +141,14 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
     try {
       await tauriApi.activateProfile(id);
     } catch (err) {
-      showToast(`Failed to activate: ${err}`, 'error');
+      showToast(tr("Failed to activate: {error}", { error: localizeError(String(err)) }), 'error');
     }
   }, [showToast]);
 
   const handleKill = useCallback((id: string) => {
     setConfirmState({
-      message: 'Kill this browser? Any unsaved data will be lost.',
-      confirmLabel: 'Kill',
+      message: tr("Kill this browser? Any unsaved data will be lost."),
+      confirmLabel: tr("Kill"),
       confirmClassName: 'btn btn-danger',
       onConfirm: async () => {
         setConfirmState(null);
@@ -156,9 +158,9 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
           setRunningStatus((prev) =>
             areRunningStatusesEqual(prev, status) ? prev : status
           );
-          showToast('Browser stopped', 'success');
+          showToast(tr("Browser stopped"), 'success');
         } catch (err) {
-          showToast(`Failed to kill: ${err}`, 'error');
+          showToast(tr("Failed to kill: {error}", { error: localizeError(String(err)) }), 'error');
         }
       },
     });
@@ -166,17 +168,17 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
 
   const handleDelete = useCallback((id: string) => {
     setConfirmState({
-      message: 'Delete this profile? This cannot be undone.',
-      confirmLabel: 'Delete',
+      message: tr("Delete this profile? This cannot be undone."),
+      confirmLabel: tr("Delete"),
       confirmClassName: 'btn btn-danger',
       onConfirm: async () => {
         setConfirmState(null);
         try {
           await tauriApi.deleteProfile(id);
           await refreshProfilesSilent();
-          showToast('Profile deleted', 'success');
+          showToast(tr("Profile deleted"), 'success');
         } catch (err) {
-          showToast(`Failed to delete: ${err}`, 'error');
+          showToast(tr("Failed to delete: {error}", { error: localizeError(String(err)) }), 'error');
         }
       },
     });
@@ -257,17 +259,17 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
   );
 
   if (loading) {
-    return <div className="loading">Loading profiles...</div>;
+    return <div className="loading">{tr("Loading profiles...")}</div>;
   }
 
   if (error) {
-    return <div className="error">Error: {error}</div>;
+    return <div className="error">{tr("Error:")} {localizeError(error)}</div>;
   }
 
   if (profiles.length === 0) {
     return (
       <div className="empty-state">
-        <p>No profiles yet. Click "Add Profile" to create one.</p>
+        <p>{tr("No profiles yet. Click \"Add Profile\" to create one.")}</p>
       </div>
     );
   }
@@ -278,14 +280,14 @@ export const ProfileList: React.FC<ProfileListProps> = React.memo(({ onEditProfi
         <input
           type="text"
           className="filter-input"
-          placeholder="Search by name or tags…"
+          placeholder={tr("Search by name or tags…")}
           value={tagFilter}
           onChange={(e) => setTagFilter(e.target.value)}
         />
       </div>
       {filteredProfiles.length === 0 ? (
         <div className="empty-state">
-          <p>No profiles match your filter.</p>
+          <p>{tr("No profiles match your filter.")}</p>
         </div>
       ) : useVirtualizedList ? (
         <div

@@ -1,3 +1,4 @@
+import { tr, useUiLanguage } from './i18n';
 import { useState, useCallback } from 'react';
 import { ProfileList } from './components/ProfileList';
 import { ProfileForm } from './components/ProfileForm';
@@ -8,6 +9,7 @@ import './styles/index.css';
 type View = 'profiles' | 'settings';
 
 function App() {
+  useUiLanguage();
   const [currentView, setCurrentView] = useState<View>('profiles');
   const [showProfileForm, setShowProfileForm] = useState(false);
   const [editingProfile, setEditingProfile] = useState<BrowserProfile | undefined>();
@@ -27,7 +29,7 @@ function App() {
     const clonedProfile: BrowserProfile = {
       ...profile,
       id: '', // Will be generated in ProfileForm
-      name: `${profile.name} Copy`,
+      name: tr("{name} Copy", { name: profile.name }),
     };
     setEditingProfile(clonedProfile);
     setShowProfileForm(true);
@@ -53,13 +55,13 @@ function App() {
             className={`nav-btn ${currentView === 'profiles' ? 'active' : ''}`}
             onClick={() => setCurrentView('profiles')}
           >
-            Profiles
+            {tr("Profiles")}
           </button>
           <button
             className={`nav-btn ${currentView === 'settings' ? 'active' : ''}`}
             onClick={() => setCurrentView('settings')}
           >
-            Settings
+            {tr("Settings")}
           </button>
         </nav>
       </header>
@@ -71,9 +73,9 @@ function App() {
         >
           <div className="profiles-view">
             <div className="profiles-header">
-              <h2>Browser Profiles</h2>
+              <h2>{tr("Browser Profiles")}</h2>
               <button className="btn btn-primary" onClick={handleAddProfile}>
-                + Add Profile
+                {tr("+ Add Profile")}
               </button>
             </div>
             <ProfileList

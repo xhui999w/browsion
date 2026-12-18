@@ -1,3 +1,4 @@
+import { tr, useUiLanguage } from '../i18n';
 import React, { useState } from 'react';
 
 // Launch argument preset definitions
@@ -56,6 +57,7 @@ export const LaunchArgsSelector: React.FC<LaunchArgsSelectorProps> = ({
   selectedArgs,
   onArgsChange,
 }) => {
+  useUiLanguage();
   const [collapsed, setCollapsed] = useState(true);
 
   const toggleArg = (arg: string) => {
@@ -77,19 +79,19 @@ export const LaunchArgsSelector: React.FC<LaunchArgsSelectorProps> = ({
         <span className="args-presets-toggle-icon">{collapsed ? '▶' : '▼'}</span>
         <span>
           {collapsed
-            ? `Presets (${selectedArgs.length} selected)`
-            : 'Presets'}
+            ? tr("Presets ({count} selected)", { count: selectedArgs.length })
+            : tr("Presets")}
         </span>
       </button>
       {!collapsed && (
         <div className="args-presets-content">
           {ARG_CATEGORIES.map((category) => (
             <div key={category.name} className="args-category-block">
-              <div className="args-category-label">{category.name}</div>
+              <div className="args-category-label">{tr(category.name)}</div>
               <ul className="args-option-list">
                 {category.args.map((argPreset) => (
                   <li key={argPreset.arg} className="args-option-item">
-                    <label className="args-option-label" title={argPreset.description}>
+                    <label className="args-option-label" title={tr(argPreset.description)}>
                       <input
                         type="checkbox"
                         checked={selectedArgs.includes(argPreset.arg)}

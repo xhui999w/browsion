@@ -1,3 +1,4 @@
+import { tr, useUiLanguage, localizeError } from '../i18n';
 import React, { useState, useEffect } from 'react';
 import { listen } from '@tauri-apps/api/event';
 import { tauriApi } from '../api/tauri';
@@ -16,6 +17,7 @@ function formatBytes(n: number): string {
 }
 
 export const Settings: React.FC = React.memo(() => {
+  useUiLanguage();
   const [effectivePath, setEffectivePath] = useState<string>('');
   const [browserSource, setBrowserSource] = useState<BrowserSource | null>(null);
   const [cftVersions, setCftVersions] = useState<CftVersionInfo[]>([]);
@@ -149,7 +151,7 @@ export const Settings: React.FC = React.memo(() => {
       const selected = await open({
         multiple: false,
         directory: false,
-        title: 'Select Chrome Executable',
+        title: tr("Select Chrome Executable"),
       });
 
       if (selected && typeof selected === 'string') {
@@ -174,7 +176,7 @@ export const Settings: React.FC = React.memo(() => {
       setBrowserSource(newSource);
       const path = await tauriApi.getChromePath();
       setEffectivePath(path);
-      setSuccess('Custom Chrome path saved');
+      setSuccess(tr("Custom Chrome path saved"));
       setTimeout(() => setSuccess(null), UI_CONSTANTS.SUCCESS_MESSAGE_DURATION_MS);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -198,7 +200,7 @@ export const Settings: React.FC = React.memo(() => {
       setBrowserSource(newSource);
       const path = await tauriApi.getChromePath();
       setEffectivePath(path);
-      setSuccess(`Now using Chrome for Testing (${cftChannel} ${cftVersion || 'latest'}). Path updated above.`);
+      setSuccess(tr("Now using Chrome for Testing ({channel} {version}). Path updated above.", { channel: tr(cftChannel), version: cftVersion || tr("latest") }));
       setTimeout(() => setSuccess(null), UI_CONSTANTS.LONG_SUCCESS_MESSAGE_DURATION_MS);
       successRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } catch (err) {
@@ -213,7 +215,7 @@ export const Settings: React.FC = React.memo(() => {
       (v) => v.channel === cftChannel && v.version === cftVersion
     ) || cftVersions.find((v) => v.channel === cftChannel);
     if (!versionInfo) {
-      setError('Select a channel and version first');
+      setError(tr("Select a channel and version first"));
       return;
     }
     try {
@@ -227,8 +229,8 @@ export const Settings: React.FC = React.memo(() => {
         dir || undefined
       );
       setEffectivePath(path);
-      setSuccess(`Downloaded: ${versionInfo.channel} ${versionInfo.version}`);
-      setDownloadCompleteMessage(`${versionInfo.channel} ${versionInfo.version} ready. Click "Use Chrome for Testing" to switch.`);
+      setSuccess(tr("Downloaded: {channel} {version}", { channel: tr(versionInfo.channel), version: versionInfo.version }));
+      setDownloadCompleteMessage(tr('{channel} {version} ready. Click "Use Chrome for Testing" to switch.', { channel: tr(versionInfo.channel), version: versionInfo.version }));
       setTimeout(() => setSuccess(null), UI_CONSTANTS.LONG_SUCCESS_MESSAGE_DURATION_MS);
       setTimeout(() => setDownloadCompleteMessage(null), UI_CONSTANTS.LONG_SUCCESS_MESSAGE_DURATION_MS);
       successRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -317,7 +319,7 @@ export const Settings: React.FC = React.memo(() => {
         api_key: nextConfig.api_key ?? '',
       });
       await checkLocalApiHealth(nextConfig.api_port);
-      setSuccess('Local API settings saved');
+      setSuccess(tr("Local API settings saved"));
       setTimeout(() => setSuccess(null), UI_CONSTANTS.SUCCESS_MESSAGE_DURATION_MS);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -332,14 +334,14 @@ export const Settings: React.FC = React.memo(() => {
     : '';
 
   if (loading) {
-    return <div className="loading">Loading settings...</div>;
+    return <div className="loading">{tr("Loading settings...")}</div>;
   }
 
   return (
     <div className="settings-container">
-      <h2>Settings</h2>
+      <h2>{tr("Settings")}</h2>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className="error-message">{localizeError(error)}</div>}
       {success && (
         <div ref={successRef} className="success-message success-message-prominent">
           {success}
@@ -348,20 +350,20 @@ export const Settings: React.FC = React.memo(() => {
 
       <div className="settings-content">
         <div className="settings-section">
-          <h3>Browser (Chrome)</h3>
+          <h3>{tr("Browser (Chrome)")}</h3>
           <p className="settings-hint">
-            Current selection is shown above; choose an option below to change it.
+            {tr("Current selection is shown above; choose an option below to change it.")}
           </p>
 
           <div className="browser-current-selection">
-            <div className="browser-current-selection-label">Current selection</div>
+            <div className="browser-current-selection-label">{tr("Current selection")}</div>
             <div className="form-group">
-              <label>Effective Chrome path</label>
+              <label>{tr("Effective Chrome path")}</label>
               {browserSource && (
                 <div className="effective-path-source">
                   {browserSource.type === 'chrome_for_testing'
                     ? `Chrome for Testing (${browserSource.channel}${browserSource.version ? ` ${browserSource.version}` : ''})`
-                    : 'Custom path'}
+                    : tr("Custom path")}
                 </div>
               )}
               <input
@@ -373,12 +375,12 @@ export const Settings: React.FC = React.memo(() => {
             </div>
           </div>
 
-          <div className="browser-source-options-label">Choose browser source</div>
+          <div className="browser-source-options-label">{tr("Choose browser source")}</div>
           <div className="browser-source-options">
             <div className="browser-option-block">
-              <h4 className="browser-option-title">Chrome for Testing (official)</h4>
+              <h4 className="browser-option-title">{tr("Chrome for Testing (official)")}</h4>
           <div className="form-group">
-            <label>Channel</label>
+            <label>{tr("Channel")}</label>
             <select
               value={cftChannel}
               onChange={(e) => {
@@ -388,14 +390,14 @@ export const Settings: React.FC = React.memo(() => {
                 if (v) setCftVersion(v.version);
               }}
             >
-              <option value="Stable">Stable</option>
-              <option value="Beta">Beta</option>
-              <option value="Dev">Dev</option>
-              <option value="Canary">Canary</option>
+              <option value="Stable">{tr("Stable")}</option>
+              <option value="Beta">{tr("Beta")}</option>
+              <option value="Dev">{tr("Dev")}</option>
+              <option value="Canary">{tr("Canary")}</option>
             </select>
           </div>
           <div className="form-group">
-            <label>Version</label>
+            <label>{tr("Version")}</label>
             <select
               value={cftVersion}
               onChange={(e) => setCftVersion(e.target.value)}
@@ -409,23 +411,23 @@ export const Settings: React.FC = React.memo(() => {
                   </option>
                 ))}
             </select>
-            {loadingVersions && <span className="muted">Loading versions…</span>}
+            {loadingVersions && <span className="muted">{tr("Loading versions…")}</span>}
           </div>
           <div className="form-group">
-            <label>Download directory</label>
+            <label>{tr("Download directory")}</label>
             <input
               type="text"
               value={downloadDir}
               onChange={(e) => setDownloadDir(e.target.value)}
-              placeholder="~/.browsion/cft (default)"
+              placeholder={tr("~/.browsion/cft (default)")}
             />
           </div>
           {downloadProgress && (
             <div className="cft-download-progress form-group">
               <div className="cft-download-progress-label">
                 {downloadProgress.phase === 'extracting'
-                  ? 'Extracting…'
-                  : `Downloading… ${formatBytes(downloadProgress.loaded)}${downloadProgress.total != null ? ` / ${formatBytes(downloadProgress.total)}` : ''}`}
+                  ? tr("Extracting…")
+                  : `${tr("Downloading…")} ${formatBytes(downloadProgress.loaded)}${downloadProgress.total != null ? ` / ${formatBytes(downloadProgress.total)}` : ''}`}
               </div>
               <div className="cft-download-progress-bar">
                 <div
@@ -456,22 +458,22 @@ export const Settings: React.FC = React.memo(() => {
               onClick={handleDownloadCft}
               disabled={loadingVersions || downloading}
             >
-              {downloading ? 'Downloading…' : 'Download this version'}
+              {downloading ? tr("Downloading…") : tr("Download this version")}
             </button>
             <button
               className="btn btn-secondary"
               onClick={handleUseCft}
               disabled={saving}
             >
-              {saving ? 'Switching…' : 'Use Chrome for Testing'}
+              {saving ? tr("Switching…") : tr("Use Chrome for Testing")}
             </button>
           </div>
             </div>
 
             <div className="browser-option-block">
-              <h4 className="browser-option-title">Custom path (e.g. ungoogled)</h4>
+              <h4 className="browser-option-title">{tr("Custom path (e.g. ungoogled)")}</h4>
           <div className="form-group">
-            <label htmlFor="chrome-path">Chrome executable path</label>
+            <label htmlFor="chrome-path">{tr("Chrome executable path")}</label>
             <div className="input-with-button">
               <input
                 type="text"
@@ -481,7 +483,7 @@ export const Settings: React.FC = React.memo(() => {
                 placeholder="/path/to/chromium"
               />
               <button className="btn btn-secondary" onClick={handleBrowseChrome}>
-                Browse
+                {tr("Browse")}
               </button>
             </div>
           </div>
@@ -492,10 +494,10 @@ export const Settings: React.FC = React.memo(() => {
                 checked={fingerprintChromium}
                 onChange={(e) => setFingerprintChromium(e.target.checked)}
               />
-              <span>This is adryfish/fingerprint-chromium</span>
+              <span>{tr("This is adryfish/fingerprint-chromium")}</span>
             </label>
             <p className="form-hint">
-              When enabled, profile edit will show fingerprint, timezone and language options per{' '}
+              {tr("When enabled, profile edit will show fingerprint, timezone and language options per")}{' '}
               <a href="https://github.com/adryfish/fingerprint-chromium" target="_blank" rel="noopener noreferrer">
                 fingerprint-chromium
               </a>.
@@ -506,14 +508,14 @@ export const Settings: React.FC = React.memo(() => {
             onClick={handleSaveCustomPath}
             disabled={saving}
           >
-            {saving ? 'Saving…' : 'Use custom path'}
+            {saving ? tr("Saving…") : tr("Use custom path")}
           </button>
             </div>
           </div>
         </div>
 
         <div className="settings-section">
-          <h3>Application Settings</h3>
+          <h3>{tr("Application Settings")}</h3>
 
           <div className="checkbox-group">
             <label>
@@ -524,7 +526,7 @@ export const Settings: React.FC = React.memo(() => {
                   handleSettingsChange('auto_start', e.target.checked)
                 }
               />
-              <span>Auto-start on system boot</span>
+              <span>{tr("Auto-start on system boot")}</span>
             </label>
           </div>
 
@@ -537,22 +539,22 @@ export const Settings: React.FC = React.memo(() => {
                   handleSettingsChange('minimize_to_tray', e.target.checked)
                 }
               />
-              <span>Minimize to tray when closing window</span>
+              <span>{tr("Minimize to tray when closing window")}</span>
             </label>
           </div>
         </div>
 
         <div className="settings-section">
-          <h3>Proxy Presets</h3>
-          <p className="settings-hint">Save proxy URLs for quick reuse in profiles.</p>
+          <h3>{tr("Proxy Presets")}</h3>
+          <p className="settings-hint">{tr("Save proxy URLs for quick reuse in profiles.")}</p>
 
           {proxyPresets.length > 0 && (
             <table className="proxy-table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>URL</th>
-                  <th>Latency</th>
+                  <th>{tr("Name")}</th>
+                  <th>{tr("URL")}</th>
+                  <th>{tr("Latency")}</th>
                   <th></th>
                 </tr>
               </thead>
@@ -565,7 +567,7 @@ export const Settings: React.FC = React.memo(() => {
                       <td className="proxy-url">{p.url}</td>
                       <td>
                         {lat === undefined ? '' : lat === 'error' ? (
-                          <span className="proxy-latency-error">✕ fail</span>
+                          <span className="proxy-latency-error">{tr("✕ fail")}</span>
                         ) : (
                           <span className={`proxy-latency ${lat < 500 ? 'fast' : lat < 1500 ? 'ok' : 'slow'}`}>{lat} ms</span>
                         )}
@@ -576,13 +578,13 @@ export const Settings: React.FC = React.memo(() => {
                           onClick={() => handleTestProxy(p)}
                           disabled={testingProxy === p.id}
                         >
-                          {testingProxy === p.id ? '…' : 'Test'}
+                          {testingProxy === p.id ? '…' : tr("Test")}
                         </button>
                         <button
                           className="btn btn-danger-outline btn-sm"
                           onClick={() => handleDeleteProxy(p.id)}
                         >
-                          Delete
+                          {tr("Delete")}
                         </button>
                       </td>
                     </tr>
@@ -597,7 +599,7 @@ export const Settings: React.FC = React.memo(() => {
               type="text"
               value={newProxyName}
               onChange={(e) => setNewProxyName(e.target.value)}
-              placeholder="Name (e.g. Home)"
+              placeholder={tr("Name (e.g. Home)")}
             />
             <input
               type="text"
@@ -611,15 +613,15 @@ export const Settings: React.FC = React.memo(() => {
               onClick={handleAddProxy}
               disabled={!newProxyName.trim() || !newProxyUrl.trim()}
             >
-              Add
+              {tr("Add")}
             </button>
           </div>
         </div>
 
         <div className="settings-section">
-          <h3>Local API</h3>
+          <h3>{tr("Local API")}</h3>
           <p className="settings-hint">
-            Use curl or agents to control profiles through the local HTTP API.
+            {tr("Use curl or agents to control profiles through the local HTTP API.")}
           </p>
 
           <div className="form-group checkbox-group">
@@ -629,12 +631,12 @@ export const Settings: React.FC = React.memo(() => {
                 checked={localApi.enabled}
                 onChange={(e) => setLocalApi((prev) => ({ ...prev, enabled: e.target.checked }))}
               />
-              <span>Enable local HTTP API</span>
+              <span>{tr("Enable local HTTP API")}</span>
             </label>
           </div>
 
           <div className="form-group">
-            <label>API port</label>
+            <label>{tr("API port")}</label>
             <input
               type="number"
               min="1"
@@ -647,41 +649,41 @@ export const Settings: React.FC = React.memo(() => {
           </div>
 
           <div className="form-group">
-            <label>API key</label>
+            <label>{tr("API key")}</label>
             <input
               type="text"
               value={localApi.api_key ?? ''}
               onChange={(e) => setLocalApi((prev) => ({ ...prev, api_key: e.target.value }))}
-              placeholder="Optional"
+              placeholder={tr("Optional")}
             />
           </div>
 
           <div className="form-group">
-            <label>Status</label>
+            <label>{tr("Status")}</label>
             <div className={`effective-path-source ${localApiStatus}`}>
               {localApi.enabled
                 ? localApiStatus === 'online'
-                  ? `Listening on 127.0.0.1:${localApi.api_port}`
-                  : 'Configured but not reachable'
-                : 'Disabled'}
+                  ? tr("Listening on 127.0.0.1:{port}", { port: localApi.api_port })
+                  : tr("Configured but not reachable")
+                : tr("Disabled")}
             </div>
           </div>
 
           <div className="button-row">
             <button className="btn btn-primary" onClick={handleSaveLocalApi} disabled={saving}>
-              {saving ? 'Saving…' : 'Save Local API'}
+              {saving ? tr("Saving…") : tr("Save Local API")}
             </button>
             <button
               className="btn btn-secondary"
               onClick={() => checkLocalApiHealth(localApi.api_port)}
               disabled={!localApi.enabled}
             >
-              Check health
+              {tr("Check health")}
             </button>
           </div>
 
           <div className="form-group">
-            <label>Curl examples</label>
+            <label>{tr("Curl examples")}</label>
             <textarea
               readOnly
               className="readonly"

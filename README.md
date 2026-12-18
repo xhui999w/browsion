@@ -1,3 +1,47 @@
+# Browsion 中文版
+
+Browsion 是一款跨平台的 Chrome 多配置启动器。本仓库 fork 自 [lzjever/browsion](https://github.com/lzjever/browsion)，初始汉化基于上游 `v0.11.3`，保留原有配置、窗口布局、本地 API 和浏览器操作。许可证沿用上游 [MIT 许可证](LICENSE)。
+
+## 下载 Windows x64
+
+在 [GitHub Releases](https://github.com/xhui999w/browsion/releases) 选择所需的版本。
+
+- **EXE 安装版** 运行 `*-setup.exe`，按向导安装。
+- **ZIP 免安装版** 解压 `*-portable.zip`，双击 `browsion.exe`。程序继续使用上游的用户配置目录，Windows 需要 WebView2 运行时。
+
+## 使用
+
+1. 在「设置」中选择 Chrome for Testing，或指定现有 Chrome 可执行文件。
+2. 在「配置列表」中新增配置，可设置用户数据目录、标签、代理和启动参数。
+3. 点击「启动」打开对应的浏览器实例。可从窗口或托盘切换到已运行的实例。
+4. 本地 API 的接口、参数和示例见 [上游 API 文档](docs/local-api.md)。
+
+简体中文覆盖导航、设置、配置表单、确认和快照弹窗、托盘菜单及常见错误提示。浏览器名称、配置数据和命令参数保留原文。系统与第三方组件返回的错误详情可能仍包含英文，便于定位具体问题。
+
+## 自动更新与维护
+
+[中文版同步与发布](https://github.com/xhui999w/browsion/actions/workflows/zh-sync.yml) 每天北京时间 11:20 检查上游 `main`，也可以手动运行并关闭发布选项，单独验证构建。
+
+工作流用 Git 合并保留汉化提交。合并冲突、上游改动 CI 配置、测试失败或打包失败都会终止当次更新，之前的公开版本继续可用。Windows 构建运行前端、Rust 单元和接口测试，成功后才更新 `main` 并发布两个文件。同一提交只发布一次。新版新增界面的翻译可通过修改 `src/i18n.ts` 和对应界面补齐，托盘文案位于 `src-tauri/src/tray/mod.rs`。
+
+GitHub 可能在公开仓库连续 60 天无活动后停用定时工作流，可在 Actions 页面重新启用。合并冲突详情也在同一页面查看。
+
+## 本地开发
+
+环境要求 Node.js 22、Rust 和 [Tauri 开发依赖](https://v2.tauri.app/start/prerequisites/)。
+
+```bash
+npm ci
+npm test
+npm run tauri dev
+npm run tauri build -- --target x86_64-pc-windows-msvc --bundles nsis
+```
+
+## 上游文档
+
+以下保留原项目的英文文档。
+
+
 # Browsion
 
 **Cross-platform Browser Launcher - Manage multiple Chrome profiles with ease**

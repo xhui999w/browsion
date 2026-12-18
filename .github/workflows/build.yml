@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    if: github.repository == 'lzjever/browsion'
     strategy:
       fail-fast: false
       matrix:

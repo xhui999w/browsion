@@ -1,3 +1,4 @@
+import { tr, useUiLanguage } from '../i18n';
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 import { UI_CONSTANTS } from './constants';
 
@@ -20,6 +21,7 @@ export const useToast = () => useContext(ToastContext);
 let nextId = 0;
 
 export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  useUiLanguage();
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const showToast = useCallback((message: string, type: ToastType = 'info') => {
@@ -42,7 +44,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <button
               className="toast-close"
               onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-              aria-label="Close notification"
+              aria-label={tr("Close notification")}
             >
               ×
             </button>

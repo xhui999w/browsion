@@ -1,3 +1,4 @@
+import { tr, useUiLanguage } from '../i18n';
 import React, { useEffect } from 'react';
 
 interface ConfirmDialogProps {
@@ -15,6 +16,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   confirmLabel = 'Confirm',
   confirmClassName = 'btn btn-danger',
 }) => {
+  useUiLanguage();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
@@ -30,10 +32,10 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         <p className="confirm-message">{message}</p>
         <div className="confirm-actions">
           <button className="btn btn-secondary" onClick={onCancel} autoFocus>
-            Cancel
+            {tr("Cancel")}
           </button>
           <button className={confirmClassName} onClick={onConfirm}>
-            {confirmLabel}
+            {tr(confirmLabel)}
           </button>
         </div>
       </div>

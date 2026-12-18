@@ -6,12 +6,32 @@ use tauri::{
     AppHandle, Manager, Runtime,
 };
 
+const TRAY_ID: &str = "browsion-tray";
+
+fn ui_language<R: Runtime>(app: &AppHandle<R>) -> String {
+    app.path().app_config_dir().ok()
+        .and_then(|path| std::fs::read_to_string(path.join("ui-language.txt")).ok())
+        .filter(|language| language == "en-US")
+        .unwrap_or_else(|| "zh-CN".to_string())
+}
+
+#[tauri::command]
+pub fn set_ui_language(app: AppHandle, language: String) -> Result<(), String> {
+    if language != "en-US" && language != "zh-CN" {
+        return Err("Unsupported UI language".to_string());
+    }
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::write(dir.join("ui-language.txt"), language).map_err(|e| e.to_string())?;
+    update_tray_menu(&app).map_err(|e| e.to_string())
+}
+
 /// Setup system tray with dynamic menu
 pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
     let menu = build_tray_menu(app)?;
 
     // Build tray icon
-    let mut builder = TrayIconBuilder::new();
+    let mut builder = TrayIconBuilder::with_id(TRAY_ID);
     if let Some(icon) = app.default_window_icon() {
         builder = builder.icon(icon.clone());
     }
@@ -57,7 +77,8 @@ pub fn setup_tray<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
 
 /// Build the tray menu with recent profiles
 fn build_tray_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
-    let show_item = MenuItem::with_id(app, "show", "Show Window", true, None::<&str>)?;
+    let zh = ui_language(app) == "zh-CN";
+    let show_item = MenuItem::with_id(app, "show", if zh { "显示窗口" } else { "Show Window" }, true, None::<&str>)?;
 
     // Get recent profiles from state
     let mut menu_items: Vec<Box<dyn tauri::menu::IsMenuItem<R>>> = vec![Box::new(show_item)];
@@ -98,7 +119,7 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
             if !recent_submenu_items.is_empty() {
                 let recent_submenu = Submenu::with_items(
                     app,
-                    "Recent Profiles",
+                    if zh { "最近配置" } else { "Recent Profiles" },
                     true,
                     &recent_submenu_items
                         .iter()
@@ -114,7 +135,7 @@ fn build_tray_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let separator = PredefinedMenuItem::separator(app)?;
     menu_items.push(Box::new(separator));
 
-    let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+    let quit_item = MenuItem::with_id(app, "quit", if zh { "退出" } else { "Quit" }, true, None::<&str>)?;
     menu_items.push(Box::new(quit_item));
 
     // Build final menu
@@ -189,8 +210,9 @@ fn handle_profile_click<R: Runtime>(app: &AppHandle<R>, profile_id: &str) {
 
 /// Update tray menu (called when profiles change)
 pub fn update_tray_menu<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<()> {
-    // Rebuild the tray with updated menu
-    // Note: This is a simplified version. In production, you might want to
-    // keep a handle to the tray and update only the menu
-    setup_tray(app)
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        tray.set_menu(Some(build_tray_menu(app)?))
+    } else {
+        setup_tray(app)
+    }
 }
