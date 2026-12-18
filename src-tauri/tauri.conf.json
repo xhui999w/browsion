@@ -42,7 +42,7 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": [],
+    "resources": { "../LICENSE": "LICENSE" },
     "copyright": "",
     "category": "Utility",
     "shortDescription": "Cross-platform browser launcher",
